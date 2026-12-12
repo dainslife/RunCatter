@@ -180,8 +180,13 @@ public final class RunnerBar: Composable {
             eventBridge?.setRamFillState(ramFillState.level, nil)
             return
         }
-        let color = hex.flatMap(CGColor.from(hex:)) ?? NSColor.controlAccentColor.cgColor
+        let color = hex.flatMap(CGColor.from(hex:)) ?? accentColor()
         eventBridge?.setRamFillState(ramFillState.level, color)
+    }
+
+    private func accentColor() -> CGColor {
+        guard let appearance else { return NSColor.controlAccentColor.cgColor }
+        return NSColor.controlAccentColor.cgColor(in: appearance)
     }
 
     public enum Action: Sendable {
