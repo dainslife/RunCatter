@@ -17,18 +17,16 @@
  See the License for the specific language governing permissions and
  limitations under the License.
  */
-
 import CoreGraphics
+import DataSource
 
 extension CGColor {
     public static func from(hex: String) -> CGColor? {
-        var value = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
-        value = value.trimmingCharacters(in: .whitespaces)
-        guard value.count == 6, let rgb = UInt64(value, radix: 16) else { return nil }
+        guard let hexColor = HexColor(hex) else { return nil }
         return CGColor(
-            srgbRed: CGFloat((rgb >> 16) & 0xFF) / 255.0,
-            green: CGFloat((rgb >> 8) & 0xFF) / 255.0,
-            blue: CGFloat(rgb & 0xFF) / 255.0,
+            srgbRed: CGFloat(hexColor.red),
+            green: CGFloat(hexColor.green),
+            blue: CGFloat(hexColor.blue),
             alpha: 1.0
         )
     }

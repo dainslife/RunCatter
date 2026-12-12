@@ -18,6 +18,7 @@
  limitations under the License.
  */
 
+import DataSource
 import SwiftUI
 
 extension Color {
@@ -27,10 +28,11 @@ extension Color {
     }
 
     var hex: String? {
-        guard let cgColor = NSColor(self).usingColorSpace(.sRGB) else { return nil }
-        let red = Int(round(cgColor.redComponent * 255.0))
-        let green = Int(round(cgColor.greenComponent * 255.0))
-        let blue = Int(round(cgColor.blueComponent * 255.0))
-        return String(format: "#%02X%02X%02X", red, green, blue)
+        guard let color = NSColor(self).usingColorSpace(.sRGB) else { return nil }
+        return HexColor(
+            red: Double(color.redComponent),
+            green: Double(color.greenComponent),
+            blue: Double(color.blueComponent)
+        ).string
     }
 }
