@@ -69,7 +69,7 @@ public struct UserDefaultsRepository: Sendable {
     }
 
     public var ramFillConfiguration: RamFillConfiguration {
-        get { decodedValue(.ramFillConfiguration) ?? .default }
+        get { (decodedValue(.ramFillConfiguration) ?? RamFillConfiguration.default).normalized() }
         nonmutating set { setEncodedValue(newValue, .ramFillConfiguration) }
     }
 

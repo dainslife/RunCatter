@@ -70,14 +70,21 @@ public struct RamFillConfiguration: Codable, Sendable, Equatable {
         highColorHex: "#FF3B30"
     )
 
+    public func normalized() -> Self {
+        var configuration = self
+        configuration.highThreshold = min(99, max(2, highThreshold))
+        configuration.lowThreshold = min(configuration.highThreshold - 1, max(1, lowThreshold))
+        return configuration
+    }
+
     public func fillLevel(usagePercentage: Double?) -> Int {
-        guard let usagePercentage else { return .zero }
+        guard let usagePercentage, usagePercentage.isFinite else { return .zero }
         let floorPercentage = showsOverloadOnly ? 50.0 : 0.0
         return min(20, max(0, Int((usagePercentage - floorPercentage) / (100.0 - floorPercentage) * 20.0)))
     }
 
     public func zone(usagePercentage: Double?) -> RamFillZone {
-        guard let usagePercentage else { return .normal }
+        guard let usagePercentage, !usagePercentage.isNaN else { return .normal }
         if usagePercentage <= Double(lowThreshold) { return .low }
         if usagePercentage < Double(highThreshold) { return .normal }
         return .high

@@ -51,4 +51,16 @@ struct UserDefaultsRepositoryTests {
         #expect(storage[.ramFillConfiguration] is Data)
         #expect(sut.ramFillConfiguration == configuration)
     }
+
+    @Test
+    func ramFillConfiguration_normalizes_inverted_stored_thresholds() throws {
+        let storage = Storage()
+        var stored = RamFillConfiguration.default
+        stored.lowThreshold = 90
+        stored.highThreshold = 70
+        storage[.ramFillConfiguration] = try JSONEncoder().encode(stored)
+        let sut = UserDefaultsRepository(makeClient(storage))
+        #expect(sut.ramFillConfiguration.lowThreshold == 69)
+        #expect(sut.ramFillConfiguration.highThreshold == 70)
+    }
 }

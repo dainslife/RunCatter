@@ -76,11 +76,7 @@ public final class RunnerSettings: Composable {
             runnerService.resendCurrentRunnerBundle()
 
         case let .ramFillConfigurationChanged(configuration):
-            var configuration = configuration
-            if configuration.lowThreshold >= configuration.highThreshold {
-                configuration.lowThreshold = configuration.highThreshold - 1
-            }
-            apply(ramFillConfiguration: configuration)
+            apply(ramFillConfiguration: configuration.normalized())
 
         case .ramFillColorsReset:
             var configuration = ramFillConfiguration

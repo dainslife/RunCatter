@@ -70,4 +70,40 @@ struct RamFillConfigurationTests {
         #expect(configuration.zone(usagePercentage: 80.0) == .high)
         #expect(configuration.zone(usagePercentage: 100.0) == .high)
     }
+
+    @Test
+    func normalized_keeps_valid_thresholds() {
+        #expect(RamFillConfiguration.default.normalized() == .default)
+    }
+
+    @Test
+    func normalized_moves_low_threshold_below_high_threshold() {
+        var configuration = RamFillConfiguration.default
+        configuration.lowThreshold = 95
+        configuration.highThreshold = 10
+        let normalized = configuration.normalized()
+        #expect(normalized.lowThreshold == 9)
+        #expect(normalized.highThreshold == 10)
+    }
+
+    @Test
+    func normalized_clamps_thresholds_to_the_slider_range() {
+        var configuration = RamFillConfiguration.default
+        configuration.lowThreshold = -20
+        configuration.highThreshold = 250
+        #expect(configuration.normalized().lowThreshold == 1)
+        #expect(configuration.normalized().highThreshold == 99)
+        configuration.lowThreshold = 1
+        configuration.highThreshold = 1
+        #expect(configuration.normalized().lowThreshold == 1)
+        #expect(configuration.normalized().highThreshold == 2)
+    }
+
+    @Test
+    func fillLevel_and_zone_ignore_non_finite_usage() {
+        let configuration = RamFillConfiguration.default
+        #expect(configuration.fillLevel(usagePercentage: .nan) == 0)
+        #expect(configuration.fillLevel(usagePercentage: .infinity) == 0)
+        #expect(configuration.zone(usagePercentage: .nan) == .normal)
+    }
 }
