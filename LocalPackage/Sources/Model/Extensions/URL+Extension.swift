@@ -22,7 +22,7 @@ import Foundation
 
 extension URL {
     public static let github = URL(
-        string: "https://github.com/gmu-d/RunCatter"
+        string: "https://github.com/dainslife/RunCatter"
     )!
 
     public static var githubIssues: URL {

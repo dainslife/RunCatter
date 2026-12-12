@@ -154,7 +154,7 @@ struct DashboardMenuTests {
         ))
         await sut.send(.reportIssueButtonTapped)
         #expect(callStack.withLock(\.self) == [
-            "open: https://github.com/gmu-d/RunCatter/issues",
+            "open: https://github.com/dainslife/RunCatter/issues",
         ])
     }
 
