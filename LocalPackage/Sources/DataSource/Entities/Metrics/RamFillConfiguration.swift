@@ -50,7 +50,7 @@ public struct RamFillConfiguration: Codable, Sendable, Equatable {
         case lowColorHex, normalColorHex, highColorHex
     }
 
-    public init(from decoder: Decoder) throws {
+    public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         isVisible = try container.decodeIfPresent(Bool.self, forKey: .isVisible) ?? true
         showsOverloadOnly = try container.decodeIfPresent(Bool.self, forKey: .showsOverloadOnly) ?? false
