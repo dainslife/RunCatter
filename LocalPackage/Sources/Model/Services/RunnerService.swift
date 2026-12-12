@@ -100,22 +100,9 @@ struct RunnerService {
         let configuration = userDefaultsRepository.ramFillConfiguration
         let usagePercentage = memoryInfo?.percentage.value
         appStateClient.send(\.runnerRamFillStates, RamFillState(
-            level: Self.ramFillLevel(usagePercentage: usagePercentage, configuration: configuration),
-            zone: Self.ramFillZone(usagePercentage: usagePercentage, configuration: configuration)
+            level: configuration.fillLevel(usagePercentage: usagePercentage),
+            zone: configuration.zone(usagePercentage: usagePercentage)
         ))
-    }
-
-    static func ramFillLevel(usagePercentage: Double?, configuration: RamFillConfiguration) -> Int {
-        guard let usagePercentage else { return .zero }
-        let floorPercentage = configuration.showsOverloadOnly ? 50.0 : 0.0
-        return min(20, max(0, Int((usagePercentage - floorPercentage) / (100.0 - floorPercentage) * 20.0)))
-    }
-
-    static func ramFillZone(usagePercentage: Double?, configuration: RamFillConfiguration) -> RamFillZone {
-        guard let usagePercentage else { return .normal }
-        if usagePercentage <= Double(configuration.lowThreshold) { return .low }
-        if usagePercentage < Double(configuration.highThreshold) { return .normal }
-        return .high
     }
 
     func resendCurrentRunnerBundle() {
