@@ -18,6 +18,7 @@
  limitations under the License.
  */
 
+import DataSource
 import Model
 import SwiftUI
 
@@ -71,99 +72,27 @@ struct RunnerSettingsView: View {
                     Text("focusOnOverload", bundle: .module)
                 }
                 LabeledContent {
-                    Slider(
-                        value: Binding<Double>(
-                            get: { Double(store.ramFillConfiguration.lowThreshold) },
-                            asyncSet: { value in
-                                var configuration = store.ramFillConfiguration
-                                configuration.lowThreshold = Int(value.rounded())
-                                await store.send(.ramFillConfigurationChanged(configuration))
-                            }
-                        ),
-                        in: 1...99,
-                        step: 1
-                    )
-                    Text(verbatim: "\(store.ramFillConfiguration.lowThreshold)%")
+                    thresholdSlider(\.lowThreshold)
                 } label: {
                     Text("lowLoadState", bundle: .module)
                 }
                 LabeledContent {
-                    Slider(
-                        value: Binding<Double>(
-                            get: { Double(store.ramFillConfiguration.highThreshold) },
-                            asyncSet: { value in
-                                var configuration = store.ramFillConfiguration
-                                configuration.highThreshold = Int(value.rounded())
-                                await store.send(.ramFillConfigurationChanged(configuration))
-                            }
-                        ),
-                        in: 1...99,
-                        step: 1
-                    )
-                    Text(verbatim: "\(store.ramFillConfiguration.highThreshold)%")
+                    thresholdSlider(\.highThreshold)
                 } label: {
                     Text("highLoadState", bundle: .module)
                 }
                 LabeledContent {
-                    ColorPicker(
-                        selection: Binding<Color>(
-                            get: {
-                                Color(hex: store.ramFillConfiguration.lowColorHex)
-                                    ?? Color(nsColor: .controlAccentColor)
-                            },
-                            asyncSet: { color in
-                                var configuration = store.ramFillConfiguration
-                                configuration.lowColorHex = color.hex
-                                await store.send(.ramFillConfigurationChanged(configuration))
-                            }
-                        ),
-                        supportsOpacity: false
-                    ) {
-                        EmptyView()
-                    }
-                    .labelsHidden()
+                    colorPicker(\.lowColorHex)
                 } label: {
                     Text("lowLoadState", bundle: .module)
                 }
                 LabeledContent {
-                    ColorPicker(
-                        selection: Binding<Color>(
-                            get: {
-                                Color(hex: store.ramFillConfiguration.normalColorHex)
-                                    ?? Color(nsColor: .controlAccentColor)
-                            },
-                            asyncSet: { color in
-                                var configuration = store.ramFillConfiguration
-                                configuration.normalColorHex = color.hex
-                                await store.send(.ramFillConfigurationChanged(configuration))
-                            }
-                        ),
-                        supportsOpacity: false
-                    ) {
-                        EmptyView()
-                    }
-                    .labelsHidden()
+                    colorPicker(\.normalColorHex)
                 } label: {
                     Text("normalLoadState", bundle: .module)
                 }
                 LabeledContent {
-                    ColorPicker(
-                        selection: Binding<Color>(
-                            get: {
-                                Color(hex: store.ramFillConfiguration.highColorHex)
-                                    ?? Color(nsColor: .controlAccentColor)
-                            },
-                            asyncSet: { color in
-                                var configuration = store.ramFillConfiguration
-                                configuration.highColorHex = color.hex
-                                await store.send(.ramFillConfigurationChanged(configuration))
-                            }
-                        ),
-                        supportsOpacity: false
-                    ) {
-                        EmptyView()
-                    }
-                    .labelsHidden()
+                    colorPicker(\.highColorHex)
                 } label: {
                     Text("highLoadState", bundle: .module)
                 }
@@ -183,6 +112,47 @@ struct RunnerSettingsView: View {
         .task {
             await store.send(.viewAppeared(String(describing: Self.self)))
         }
+    }
+
+    @ViewBuilder
+    private func thresholdSlider(
+        _ keyPath: WritableKeyPath<RamFillConfiguration, Int> & Sendable
+    ) -> some View {
+        Slider(
+            value: Binding<Double>(
+                get: { Double(store.ramFillConfiguration[keyPath: keyPath]) },
+                asyncSet: { value in
+                    var configuration = store.ramFillConfiguration
+                    configuration[keyPath: keyPath] = Int(value.rounded())
+                    await store.send(.ramFillConfigurationChanged(configuration))
+                }
+            ),
+            in: 1...99,
+            step: 1
+        )
+        Text(verbatim: "\(store.ramFillConfiguration[keyPath: keyPath])%")
+    }
+
+    private func colorPicker(
+        _ keyPath: WritableKeyPath<RamFillConfiguration, String?> & Sendable
+    ) -> some View {
+        ColorPicker(
+            selection: Binding<Color>(
+                get: {
+                    Color(hex: store.ramFillConfiguration[keyPath: keyPath])
+                        ?? Color(nsColor: .controlAccentColor)
+                },
+                asyncSet: { color in
+                    var configuration = store.ramFillConfiguration
+                    configuration[keyPath: keyPath] = color.hex
+                    await store.send(.ramFillConfigurationChanged(configuration))
+                }
+            ),
+            supportsOpacity: false
+        ) {
+            EmptyView()
+        }
+        .labelsHidden()
     }
 }
 

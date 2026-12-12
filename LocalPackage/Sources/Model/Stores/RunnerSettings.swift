@@ -80,9 +80,7 @@ public final class RunnerSettings: Composable {
             if configuration.lowThreshold >= configuration.highThreshold {
                 configuration.lowThreshold = configuration.highThreshold - 1
             }
-            ramFillConfiguration = configuration
-            userDefaultsRepository.ramFillConfiguration = configuration
-            runnerService.updateRamFillState(from: systemMetricsService.currentSystemInfoBundle.memoryInfo)
+            apply(ramFillConfiguration: configuration)
 
         case .ramFillColorsReset:
             var configuration = ramFillConfiguration
@@ -90,9 +88,7 @@ public final class RunnerSettings: Composable {
             configuration.lowColorHex = RamFillConfiguration.default.lowColorHex
             configuration.normalColorHex = RamFillConfiguration.default.normalColorHex
             configuration.highColorHex = RamFillConfiguration.default.highColorHex
-            ramFillConfiguration = configuration
-            userDefaultsRepository.ramFillConfiguration = configuration
-            runnerService.updateRamFillState(from: systemMetricsService.currentSystemInfoBundle.memoryInfo)
+            apply(ramFillConfiguration: configuration)
 
         case let .useAccentColorToggleSwitched(isOn):
             usesAccentColor = isOn
@@ -102,6 +98,12 @@ public final class RunnerSettings: Composable {
         case .customRunnerSettings:
             return
         }
+    }
+
+    private func apply(ramFillConfiguration configuration: RamFillConfiguration) {
+        ramFillConfiguration = configuration
+        userDefaultsRepository.ramFillConfiguration = configuration
+        runnerService.updateRamFillState(from: systemMetricsService.currentSystemInfoBundle.memoryInfo)
     }
 
     public enum Action: Sendable {
