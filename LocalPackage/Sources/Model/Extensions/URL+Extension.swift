@@ -30,7 +30,7 @@ extension URL {
     }
 
     public static var customMetricsSchema: URL {
-        Self.github.appending(path: "blob/main/docs/CustomMetricsSchema.md")
+        Self.github.appending(path: "blob/HEAD/docs/CustomMetricsSchema.md")
     }
 
     public static let runnerGallery = URL(
