@@ -1,0 +1,54 @@
+import Foundation
+import Testing
+
+@testable import DataSource
+
+struct UserDefaultsRepositoryTests {
+    private final class Storage: @unchecked Sendable {
+        private let lock = NSLock()
+        private var values = [String: Any]()
+
+        subscript(key: String) -> Any? {
+            get { lock.withLock { values[key] } }
+            set { lock.withLock { values[key] = newValue } }
+        }
+    }
+
+    private func makeClient(_ storage: Storage) -> UserDefaultsClient {
+        testDependency(of: UserDefaultsClient.self) {
+            $0.data = { storage[$0] as? Data }
+            $0.set = { storage[$1] = $0 }
+            $0.removeObject = { storage[$0] = nil }
+        }
+    }
+
+    @Test
+    func codable_settings_fall_back_to_defaults_when_nothing_is_stored() {
+        let sut = UserDefaultsRepository(makeClient(Storage()))
+        #expect(sut.ramFillConfiguration == .default)
+        #expect(sut.systemMetricsConfiguration == .default)
+        #expect(sut.metricsBarConfiguration == .default)
+        #expect(sut.customMetricsConfiguration == .empty)
+    }
+
+    @Test
+    func codable_settings_fall_back_to_defaults_when_stored_data_is_corrupted() {
+        let storage = Storage()
+        storage[.ramFillConfiguration] = Data("not json".utf8)
+        let sut = UserDefaultsRepository(makeClient(storage))
+        #expect(sut.ramFillConfiguration == .default)
+    }
+
+    @Test
+    func ramFillConfiguration_round_trips_through_storage() {
+        let storage = Storage()
+        let sut = UserDefaultsRepository(makeClient(storage))
+        var configuration = RamFillConfiguration.default
+        configuration.showsOverloadOnly = true
+        configuration.lowThreshold = 40
+        configuration.normalColorHex = "#0A84FF"
+        sut.ramFillConfiguration = configuration
+        #expect(storage[.ramFillConfiguration] is Data)
+        #expect(sut.ramFillConfiguration == configuration)
+    }
+}

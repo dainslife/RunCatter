@@ -49,20 +49,8 @@ public struct UserDefaultsRepository: Sendable {
     }
 
     public var systemMetricsConfiguration: SystemMetricsConfiguration {
-        get {
-            guard let data = userDefaultsClient.data(.systemMetricsConfiguration),
-                  let value = try? JSONDecoder().decode(SystemMetricsConfiguration.self, from: data) else {
-                return .default
-            }
-            return value
-        }
-        nonmutating set {
-            if let data = try? JSONEncoder().encode(newValue) {
-                userDefaultsClient.set(data, .systemMetricsConfiguration)
-            } else {
-                userDefaultsClient.removeObject(.systemMetricsConfiguration)
-            }
-        }
+        get { decodedValue(.systemMetricsConfiguration) ?? .default }
+        nonmutating set { setEncodedValue(newValue, .systemMetricsConfiguration) }
     }
 
     public var showsMetricsBar: Bool {
@@ -71,54 +59,18 @@ public struct UserDefaultsRepository: Sendable {
     }
 
     public var metricsBarConfiguration: MetricsBarConfiguration {
-        get {
-            guard let data = userDefaultsClient.data(.metricsBarConfiguration),
-                  let value = try? JSONDecoder().decode(MetricsBarConfiguration.self, from: data) else {
-                return .default
-            }
-            return value
-        }
-        nonmutating set {
-            if let data = try? JSONEncoder().encode(newValue) {
-                userDefaultsClient.set(data, .metricsBarConfiguration)
-            } else {
-                userDefaultsClient.removeObject(.metricsBarConfiguration)
-            }
-        }
+        get { decodedValue(.metricsBarConfiguration) ?? .default }
+        nonmutating set { setEncodedValue(newValue, .metricsBarConfiguration) }
     }
 
     public var customMetricsConfiguration: CustomMetricsConfiguration {
-        get {
-            guard let data = userDefaultsClient.data(.customMetricsConfiguration),
-                  let value = try? JSONDecoder().decode(CustomMetricsConfiguration.self, from: data) else {
-                return .empty
-            }
-            return value
-        }
-        nonmutating set {
-            if let data = try? JSONEncoder().encode(newValue) {
-                userDefaultsClient.set(data, .customMetricsConfiguration)
-            } else {
-                userDefaultsClient.removeObject(.customMetricsConfiguration)
-            }
-        }
+        get { decodedValue(.customMetricsConfiguration) ?? .empty }
+        nonmutating set { setEncodedValue(newValue, .customMetricsConfiguration) }
     }
 
     public var ramFillConfiguration: RamFillConfiguration {
-        get {
-            guard let data = userDefaultsClient.data(.ramFillConfiguration),
-                  let value = try? JSONDecoder().decode(RamFillConfiguration.self, from: data) else {
-                return .default
-            }
-            return value
-        }
-        nonmutating set {
-            if let data = try? JSONEncoder().encode(newValue) {
-                userDefaultsClient.set(data, .ramFillConfiguration)
-            } else {
-                userDefaultsClient.removeObject(.ramFillConfiguration)
-            }
-        }
+        get { decodedValue(.ramFillConfiguration) ?? .default }
+        nonmutating set { setEncodedValue(newValue, .ramFillConfiguration) }
     }
 
     public init(_ userDefaultsClient: UserDefaultsClient) {
@@ -144,6 +96,19 @@ public struct UserDefaultsRepository: Sendable {
         }
         for (key, value) in dict.sorted(by: { $0.0 < $1.0 }) {
             Swift.print("\(key) => \(value)")
+        }
+    }
+
+    private func decodedValue<Value: Decodable>(_ key: String) -> Value? {
+        guard let data = userDefaultsClient.data(key) else { return nil }
+        return try? JSONDecoder().decode(Value.self, from: data)
+    }
+
+    private func setEncodedValue<Value: Encodable>(_ value: Value, _ key: String) {
+        if let data = try? JSONEncoder().encode(value) {
+            userDefaultsClient.set(data, key)
+        } else {
+            userDefaultsClient.removeObject(key)
         }
     }
 }
