@@ -1,6 +1,6 @@
 # Claude Code Integration Sample
 
-A minimal Python script that lets RunCatterter's Custom Metrics card show your Claude Code session at a glance. Each time Claude Code runs its statusLine command, the script writes a Custom Metrics JSON snapshot to `~/.claude/runcatter-usage.json` and prints the current model name as the terminal status line.
+A minimal Python script that lets RunCatter's Custom Metrics card show your Claude Code session at a glance. Each time Claude Code runs its statusLine command, the script writes a Custom Metrics JSON snapshot to `~/.claude/runcatter-usage.json` and prints the current model name as the terminal status line.
 
 ## Setup
 
@@ -19,7 +19,7 @@ A minimal Python script that lets RunCatterter's Custom Metrics card show your C
    }
    ```
    Replace `/Users/YOU` with your home path. The shebang at the top of the script picks up `python3` automatically.
-3. In RunCatterter, open **Settings → Metrics → Custom Metrics**, click **Add Custom Metrics Source**, and choose `~/.claude/runcatter-usage.json`. The card appears on the dashboard immediately.
+3. In RunCatter, open **Settings → Metrics → Custom Metrics**, click **Add Custom Metrics Source**, and choose `~/.claude/runcatter-usage.json`. The card appears on the dashboard immediately.
 4. Run Claude Code. The card updates each turn.
 5. Optional: click the Metrics Bar and flip the source's toggle to show the context usage (`metricsBarValue`) directly in the menu bar.
 

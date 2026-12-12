@@ -1,9 +1,9 @@
 # Bitcoin Price Sample
 
-A lightweight shell script that shows the current Bitcoin price in USD on RunCatterter's Custom Metrics card and in the Metrics Bar. It fetches the price from the [CoinGecko public API](https://docs.coingecko.com/) — no account, no API key — writes a Custom Metrics JSON snapshot to `~/.runcatterter/bitcoin.json`, and a `launchd` LaunchAgent re-runs it every 10 minutes.
+A lightweight shell script that shows the current Bitcoin price in USD on RunCatter's Custom Metrics card and in the Metrics Bar. It fetches the price from the [CoinGecko public API](https://docs.coingecko.com/) — no account, no API key — writes a Custom Metrics JSON snapshot to `~/.runcatter/bitcoin.json`, and a `launchd` LaunchAgent re-runs it every 10 minutes.
 
 ```text
-CoinGecko API → update-bitcoin.sh → bitcoin.json → RunCatterter
+CoinGecko API → update-bitcoin.sh → bitcoin.json → RunCatter
 ```
 
 Unlike the Claude Code sample, nothing triggers the script for you, so this sample also demonstrates how to schedule a producer with `launchd` — the same pattern works for any metric you can fetch with `curl`.
@@ -13,12 +13,12 @@ Unlike the Claude Code sample, nothing triggers the script for you, so this samp
 1. Copy the script and make it executable:
    ```bash
    mkdir -p ~/.runcatter
-   cp update-bitcoin.sh ~/.runcatterter/update-bitcoin.sh
-   chmod +x ~/.runcatterter/update-bitcoin.sh
+   cp update-bitcoin.sh ~/.runcatter/update-bitcoin.sh
+   chmod +x ~/.runcatter/update-bitcoin.sh
    ```
 2. Run it once by hand and check the output:
    ```bash
-   ~/.runcatterter/update-bitcoin.sh && cat ~/.runcatterter/bitcoin.json
+   ~/.runcatter/update-bitcoin.sh && cat ~/.runcatter/bitcoin.json
    ```
 3. Register the LaunchAgent so it keeps running every 10 minutes:
    ```bash
@@ -28,7 +28,7 @@ Unlike the Claude Code sample, nothing triggers the script for you, so this samp
    ```bash
    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.runcatter.bitcoin-sample.plist
    ```
-4. In RunCatterter, open **Settings → Metrics → Custom Metrics**, click **Add Custom Metrics Source**, and choose `~/.runcatterter/bitcoin.json`. The folder is hidden in the open panel — press `⌘⇧.` or `⌘⇧G` and type the path. The card appears on the dashboard immediately.
+4. In RunCatter, open **Settings → Metrics → Custom Metrics**, click **Add Custom Metrics Source**, and choose `~/.runcatter/bitcoin.json`. The folder is hidden in the open panel — press `⌘⇧.` or `⌘⇧G` and type the path. The card appears on the dashboard immediately.
 5. Optional: click the Metrics Bar and flip the source's toggle to show the price (`metricsBarValue`, e.g. `$61.9K`) directly in the menu bar.
 
 To stop updating, unload the agent:
@@ -41,7 +41,7 @@ launchctl bootout gui/$(id -u)/dev.runcatter.bitcoin-sample
 
 The output JSON shape is documented in [`../../CustomMetricsSchema.md`](../../CustomMetricsSchema.md). The CoinGecko endpoint takes other coin ids and currencies (e.g. `ids=ethereum`, `vs_currencies=jpy`), so a different asset is a two-line edit: change the query in `apiURL` and adjust the `$` formatting in the two `awk` calls.
 
-`RUNCATTER_OUT_FILE` overrides where the snapshot is written (default: `~/.runcatterter/bitcoin.json`). `StartInterval` in the plist controls the update cadence; CoinGecko's keyless API is rate-limited, so keep it at a few minutes or more.
+`RUNCATTER_OUT_FILE` overrides where the snapshot is written (default: `~/.runcatter/bitcoin.json`). `StartInterval` in the plist controls the update cadence; CoinGecko's keyless API is rate-limited, so keep it at a few minutes or more.
 
 ## Troubleshooting
 

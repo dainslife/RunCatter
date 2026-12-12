@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RunCatterter custom metrics producer for Codex lifecycle hooks."""
+"""RunCatter custom metrics producer for Codex lifecycle hooks."""
 
 import json
 import os

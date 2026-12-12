@@ -3,7 +3,7 @@
 RunCatter - Apple Silicon GPU sample.
 
 Reads GPU statistics from the IOKit registry (no sudo, no network) and writes
-~/.runcat/gpu.json shaped like:
+~/.runcatter/gpu.json shaped like:
 
     {
       "title": "GPU",
@@ -33,7 +33,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-OUT = Path(os.environ.get("RUNCATTER_OUT_FILE", str(Path.home() / ".runcat" / "gpu.json")))
+OUT = Path(os.environ.get("RUNCATTER_OUT_FILE", str(Path.home() / ".runcatter" / "gpu.json")))
 
 
 def gpu_statistics():

@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>dev.runcat.gpu-sample</string>
+    <string>dev.runcatter.gpu-sample</string>
     <key>ProgramArguments</key>
     <array>
         <string>/usr/bin/python3</string>
-        <string>/Users/YOU/.runcat/runcatter-gpu.py</string>
+        <string>/Users/YOU/.runcatter/runcatter-gpu.py</string>
         <string>--watch</string>
         <string>2</string>
     </array>
