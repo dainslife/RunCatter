@@ -33,4 +33,19 @@ struct HexColorTests {
             #expect(try #require(HexColor(value)).string == value)
         }
     }
+
+    @Test
+    func init_ignores_surrounding_whitespace() {
+        #expect(HexColor(" #00FF00 ") == HexColor(red: 0.0, green: 1.0, blue: 0.0))
+    }
+
+    @Test
+    func string_clamps_components_outside_the_srgb_range() {
+        #expect(HexColor(red: 1.2, green: -0.1, blue: 0.5).string == "#FF0080")
+    }
+
+    @Test
+    func string_maps_non_finite_components_to_zero() {
+        #expect(HexColor(red: .nan, green: .infinity, blue: 1.0).string == "#0000FF")
+    }
 }

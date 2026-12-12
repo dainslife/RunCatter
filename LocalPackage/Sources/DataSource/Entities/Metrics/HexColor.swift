@@ -36,8 +36,8 @@ public struct HexColor: Sendable, Equatable {
     }
 
     public init?(_ string: String) {
-        var value = string.hasPrefix("#") ? String(string.dropFirst()) : string
-        value = value.trimmingCharacters(in: .whitespaces)
+        let trimmed = string.trimmingCharacters(in: .whitespaces)
+        let value = trimmed.hasPrefix("#") ? String(trimmed.dropFirst()) : trimmed
         guard value.count == 6, let rgb = UInt64(value, radix: 16) else { return nil }
         red = Double((rgb >> 16) & 0xFF) / 255.0
         green = Double((rgb >> 8) & 0xFF) / 255.0
@@ -45,6 +45,7 @@ public struct HexColor: Sendable, Equatable {
     }
 
     private static func byte(_ component: Double) -> Int {
-        Int(round(component * 255.0))
+        guard component.isFinite else { return .zero }
+        return Int(round(min(1.0, max(0.0, component)) * 255.0))
     }
 }
