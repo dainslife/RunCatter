@@ -35,7 +35,7 @@ public final class DashboardMenu: Composable {
     public var appName: String
     public var currentRunner: Runner?
     public var runnerBundleList: [RunnerBundle]
-    public let isPreview: Bool
+    public let isPreview = ProcessInfo.isPreview
     public let action: (Action) async -> Void
 
     public init(
@@ -43,7 +43,6 @@ public final class DashboardMenu: Composable {
         appName: String? = nil,
         currentRunner: Runner? = nil,
         runnerBundleList: [RunnerBundle] = [],
-        isPreview: Bool? = nil,
         action: @escaping (Action) async -> Void = { _ in }
     ) {
         self.appStateClient = appDependencies.appStateClient
@@ -54,7 +53,6 @@ public final class DashboardMenu: Composable {
         self.appName = appName ?? appStateClient.withLock(\.name)
         self.currentRunner = currentRunner
         self.runnerBundleList = runnerBundleList
-        self.isPreview = isPreview ?? ProcessInfo.isPreview
         self.action = action
     }
 
@@ -96,8 +94,9 @@ public final class DashboardMenu: Composable {
                 logService.error(.switchingRunnerFailed(error))
             }
 
-        case .settingsButtonTapped:
+        case let .settingsButtonTapped(openSettings):
             nsAppClient.activate(true)
+            openSettings()
 
         case .activityMonitorButtonTapped:
             guard let url = nsWorkspaceClient.urlForApplication(.activityMonitor) else { return }
@@ -111,7 +110,7 @@ public final class DashboardMenu: Composable {
 
         case let .openSourceLicenseButtonTapped(openWindow):
             nsAppClient.activate(true)
-            openWindow(id: .openSourceLicense, value: Int.zero)
+            openWindow(id: .openSourceLicense)
 
         case .reportIssueButtonTapped:
             _ = nsWorkspaceClient.open(URL.githubIssues)
@@ -139,7 +138,7 @@ public final class DashboardMenu: Composable {
         case viewAppeared
         case viewDisappeared
         case runnerPickerSelected(Runner?)
-        case settingsButtonTapped
+        case settingsButtonTapped(OpenSettingsActionWrapper)
         case activityMonitorButtonTapped
         case aboutButtonTapped(AttributedString)
         case openSourceLicenseButtonTapped(OpenWindowActionWrapper)

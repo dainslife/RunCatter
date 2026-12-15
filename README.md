@@ -39,25 +39,25 @@ Thanks to the original author and all RunCat Neo contributors — this project e
 
 ## Requirements
 
-- Development with Xcode 26.5+
-- Compatible with macOS 26.3+
+- Development with Xcode 27.2+
+- Compatible with macOS 26.0+
 - Written in Swift 6.2
 
 ## Architecture
 
-This project is built using an architecture called [LUCA](https://github.com/Kyome22/LUCA).
-Please refer to the following article for more details.
-
-https://dev.to/kyome22/luca-a-modern-architecture-for-swiftui-development-3g2i
+This project is built using an architecture called [LUCA](https://kyome22.github.io/LUCA/).
 
 ## Custom Metrics
 
 RunCatter can watch any local JSON file in the documented format and render it as a card on the dashboard. Use it to display Claude Code usage, GPU temperature, GitHub contributions, remaining reminders, or anything else you can write to a file.
 
+The samples below are references for building your own Custom Metrics. Give the JSON schema and a sample to your AI assistant, then describe what you want to display. You can also use the samples as they are.
+
 - [JSON schema](docs/CustomMetricsSchema.md)
 - [Claude Code statusLine sample](docs/samples/claude-code/)
 - [Codex integration sample](docs/samples/codex/)
-- [Bitcoin price sample](docs/samples/bitcoin/)
+- [GPU sample](docs/samples/gpu/)
+- [Weather sample](docs/samples/weather/)
 
 ## Custom Runners
 

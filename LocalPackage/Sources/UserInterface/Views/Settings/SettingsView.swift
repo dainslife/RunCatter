@@ -56,6 +56,7 @@ struct SettingsView: View {
                 }
                 .tag(SettingsTab.metrics)
         }
+        .frame(maxHeight: 600)
         .fixedSize()
         .accessibilityIdentifier("settings")
     }

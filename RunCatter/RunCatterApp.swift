@@ -33,5 +33,7 @@ struct RunCatterApp: App {
         MetricsBarScene(isInserted: $showsMetricsBar)
         SettingsWindowScene()
         OpenSourceLicenseWindowScene()
+        OnboardingWindowScene()
+        RunnerAnnouncementWindowScene()
     }
 }

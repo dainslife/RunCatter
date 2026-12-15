@@ -21,8 +21,11 @@
 extension String {
     static let customMetricsConfiguration = "CUSTOM_METRICS_CONFIGURATION"
     static let customRunners = "CUSTOM_RUNNERS"
+    static let hasShownOnboarding = "HAS_SHOWN_ONBOARDING"
     static let isFlippedHorizontally = "IS_FLIPPED_HORIZONTALLY"
+    static let latestKnownRunnerReleasedDate = "LATEST_KNOWN_RUNNER_RELEASED_DATE"
     static let metricsBarConfiguration = "METRICS_BAR_CONFIGURATION"
+    static let notifiesNewRunners = "NOTIFIES_NEW_RUNNERS"
     static let ramFillConfiguration = "RAM_FILL_CONFIGURATION"
     static let runnerID = "RUNNER_ID"
     static let speedDecreasesUnderLoad = "SPEED_DECREASES_UNDER_LOAD"
@@ -32,6 +35,8 @@ extension String {
 
     public static let activityMonitor = "com.apple.ActivityMonitor"
     public static let finder = "com.apple.finder"
+    public static let onboarding = "ONBOARDING"
     public static let openSourceLicense = "OPEN_SOURCE_LICENSE"
+    public static let runnerAnnouncement = "RUNNER_ANNOUNCEMENT"
     public static let showsMetricsBar = "SHOWS_METRICS_BAR"
 }

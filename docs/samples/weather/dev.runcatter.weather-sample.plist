@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>dev.runcatter.bitcoin-sample</string>
+    <string>dev.runcatter.weather-sample</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/YOU/.runcatter/update-bitcoin.sh</string>
+        <string>/Users/YOU/.runcatter/update-weather.py</string>
     </array>
     <key>StartInterval</key>
-    <integer>600</integer>
+    <integer>3600</integer>
     <key>RunAtLoad</key>
     <true/>
 </dict>

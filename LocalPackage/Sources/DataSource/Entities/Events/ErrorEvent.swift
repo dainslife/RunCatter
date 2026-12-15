@@ -21,16 +21,22 @@
 import Logging
 
 public enum ErrorEvent {
+    case checkingRunnerAnnouncementFailed(any Error)
     case importingCustomMetricsSourceFailed(any Error)
     case importingFrameImagesFailed(any Error)
+    case importingSymbolImageFailed(any Error)
     case switchingRunnerFailed(any Error)
 
     public var message: Logger.Message {
         switch self {
+        case .checkingRunnerAnnouncementFailed:
+            "Failed checking runner announcement."
         case .importingCustomMetricsSourceFailed:
             "Failed importing custom metrics source."
         case .importingFrameImagesFailed:
             "Failed importing frame images."
+        case .importingSymbolImageFailed:
+            "Failed importing symbol image."
         case .switchingRunnerFailed:
             "Failed switching runner."
         }
@@ -38,8 +44,10 @@ public enum ErrorEvent {
 
     public var metadata: Logger.Metadata? {
         switch self {
-        case let .importingCustomMetricsSourceFailed(error),
+        case let .checkingRunnerAnnouncementFailed(error),
+            let .importingCustomMetricsSourceFailed(error),
             let .importingFrameImagesFailed(error),
+            let .importingSymbolImageFailed(error),
             let .switchingRunnerFailed(error):
             ["cause": "\(error.localizedDescription)"]
         }

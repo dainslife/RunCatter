@@ -28,6 +28,7 @@ public final class RunnerBar: Composable {
     private let notificationCenterClient: NotificationCenterClient
     private let userDefaultsRepository: UserDefaultsRepository
     private let logService: LogService
+    private let onboardingService: OnboardingService
 
     @ObservationIgnored private var eventBridge: Action.EventBridge?
     @ObservationIgnored private var appearance: NSAppearance?
@@ -37,6 +38,10 @@ public final class RunnerBar: Composable {
     public var size: CGSize
     public var isTemplate: Bool
     public let action: (Action) async -> Void
+
+    public var appName: String {
+        appStateClient.withLock(\.name)
+    }
 
     public var isReady: Bool {
         eventBridge != nil
@@ -53,6 +58,7 @@ public final class RunnerBar: Composable {
         self.notificationCenterClient = appDependencies.notificationCenterClient
         self.userDefaultsRepository = .init(appDependencies.userDefaultsClient)
         self.logService = .init(appDependencies)
+        self.onboardingService = .init(appDependencies)
         self.icon = icon
         self.size = size
         self.isTemplate = isTemplate
@@ -85,6 +91,12 @@ public final class RunnerBar: Composable {
                         }
                     }
                     group.addImmediateTask {
+                        let stream = appStateClient.withLock(\.runnerAnnouncements.stream)
+                        for await _ in stream {
+                            self?.openRunnerAnnouncement()
+                        }
+                    }
+                    group.addImmediateTask {
                         let stream = appStateClient.withLock(\.runnerSpeeds.stream)
                         for await value in stream {
                             self?.update(runnerSpeed: value)
@@ -97,6 +109,9 @@ public final class RunnerBar: Composable {
                         }
                     }
                 }
+            }
+            if onboardingService.needsOnboarding() {
+                eventBridge.openWindow(id: .onboarding)
             }
 
         case .viewDisappeared:
@@ -165,6 +180,10 @@ public final class RunnerBar: Composable {
         eventBridge?.setFrames(imageFrames, isTemplate)
     }
 
+    private func openRunnerAnnouncement() {
+        eventBridge?.openWindow(id: .runnerAnnouncement)
+    }
+
     private func update(runnerSpeed: Float) {
         eventBridge?.setSpeed(runnerSpeed)
     }
@@ -200,6 +219,7 @@ public final class RunnerBar: Composable {
             public var setColor: @MainActor @Sendable (CGColor, Bool) -> Void
             public var setSpeed: @MainActor @Sendable (Float) -> Void
             public var setRamFillState: @MainActor @Sendable (Int, CGColor?) -> Void
+            public var openWindow: OpenWindowActionWrapper
 
             public init(
                 getBundleImage: @escaping @MainActor @Sendable (String) -> NSImage,
@@ -207,7 +227,8 @@ public final class RunnerBar: Composable {
                 setFrames: @escaping @MainActor @Sendable ([NSImage], Bool) -> Void,
                 setColor: @escaping @MainActor @Sendable (CGColor, Bool) -> Void,
                 setSpeed: @escaping @MainActor @Sendable (Float) -> Void,
-                setRamFillState: @escaping @MainActor @Sendable (Int, CGColor?) -> Void
+                setRamFillState: @escaping @MainActor @Sendable (Int, CGColor?) -> Void,
+                openWindow: OpenWindowActionWrapper
             ) {
                 self.getBundleImage = getBundleImage
                 self.setSize = setSize
@@ -215,6 +236,7 @@ public final class RunnerBar: Composable {
                 self.setColor = setColor
                 self.setSpeed = setSpeed
                 self.setRamFillState = setRamFillState
+                self.openWindow = openWindow
             }
         }
     }

@@ -24,17 +24,17 @@ import Observation
 
 @MainActor @Observable
 public final class CustomMetricsSettings: Composable {
+    private let appDependencies: AppDependencies
     private let appStateClient: AppStateClient
-    private let userDefaultsRepository: UserDefaultsRepository
+    private let uuidClient: UUIDClient
     private let nsWorkspaceClient: NSWorkspaceClient
     private let customMetricsService: CustomMetricsService
-    private let logService: LogService
 
     @ObservationIgnored private var task: Task<Void, Never>?
 
     public var customMetricsSources: [CustomMetricsSource]
     public var failedCustomMetricsSourceIDs: Set<UUID>
-    public var showingFileImporter: Bool
+    public var customMetricsSourceEditor: CustomMetricsSourceEditor?
     public var showingConfirmationDialog: Bool
     public var pendingRemovalSourceID: UUID?
     public var showingGuidancePopover: Bool
@@ -44,9 +44,9 @@ public final class CustomMetricsSettings: Composable {
 
     public init(
         _ appDependencies: AppDependencies,
-        customMetricsSources: [CustomMetricsSource]? = nil,
+        customMetricsSources: [CustomMetricsSource] = [],
         failedCustomMetricsSourceIDs: Set<UUID> = [],
-        showingFileImporter: Bool = false,
+        customMetricsSourceEditor: CustomMetricsSourceEditor? = nil,
         showingConfirmationDialog: Bool = false,
         pendingRemovalSourceID: UUID? = nil,
         showingGuidancePopover: Bool = false,
@@ -54,14 +54,14 @@ public final class CustomMetricsSettings: Composable {
         error: RCNError? = nil,
         action: @escaping (Action) async -> Void = { _ in }
     ) {
+        self.appDependencies = appDependencies
         self.appStateClient = appDependencies.appStateClient
-        self.userDefaultsRepository = .init(appDependencies.userDefaultsClient)
+        self.uuidClient = appDependencies.uuidClient
         self.nsWorkspaceClient = appDependencies.nsWorkspaceClient
         self.customMetricsService = .init(appDependencies)
-        self.logService = .init(appDependencies)
-        self.customMetricsSources = customMetricsSources ?? userDefaultsRepository.customMetricsConfiguration.sources
+        self.customMetricsSources = customMetricsSources
         self.failedCustomMetricsSourceIDs = failedCustomMetricsSourceIDs
-        self.showingFileImporter = showingFileImporter
+        self.customMetricsSourceEditor = customMetricsSourceEditor
         self.showingConfirmationDialog = showingConfirmationDialog
         self.pendingRemovalSourceID = pendingRemovalSourceID
         self.showingGuidancePopover = showingGuidancePopover
@@ -73,7 +73,7 @@ public final class CustomMetricsSettings: Composable {
     public func reduce(_ action: Action) async {
         switch action {
         case .viewAppeared:
-            customMetricsSources = userDefaultsRepository.customMetricsConfiguration.sources
+            refreshCustomMetricsSources()
             refreshFailedCustomMetricsSourceIDs()
             task?.cancel()
             task = Task.immediate { [weak self, appStateClient] in
@@ -91,6 +91,21 @@ public final class CustomMetricsSettings: Composable {
             pendingRemovalSourceID = id
             showingConfirmationDialog = true
 
+        case let .editCustomMetricsSourceButtonTapped(source):
+            customMetricsSourceEditor = .init(
+                appDependencies,
+                id: uuidClient.create(),
+                mode: .edit(source),
+                source: source,
+                snapshot: appStateClient.withLock(\.metrics.latestValue)?.customMetricsBundles
+                    .first { $0.id == source.id }?
+                    .snapshot,
+                symbolImageData: customMetricsService.savedSymbolImageData(of: source.id),
+                action: { [weak self] in
+                    await self?.send(.customMetricsSourceEditor($0))
+                }
+            )
+
         case let .customMetricsSourceLinkTapped(source):
             do {
                 try customMetricsService.perform(
@@ -103,32 +118,21 @@ public final class CustomMetricsSettings: Composable {
 
         case let .customMetricsSourceRowMoved(indexSet, offset):
             customMetricsService.moveSources(fromOffsets: indexSet, toOffset: offset)
-            customMetricsSources = userDefaultsRepository.customMetricsConfiguration.sources
-            customMetricsService.emitConfigurationChange()
+            refreshCustomMetricsSources()
 
         case .addCustomMetricsSourceButtonTapped:
-            showingFileImporter = true
-
-        case let .fileImporterResponse(.success(urls)):
-            guard let url = urls.first else { return }
-            do {
-                try customMetricsService.addSource(of: url)
-                customMetricsSources = userDefaultsRepository.customMetricsConfiguration.sources
-                customMetricsService.emitConfigurationChange()
-            } catch let error as RCNError {
-                await send(.errorOccurred(error))
-            } catch {
-                logService.critical(.unknown(error))
-            }
-
-        case let .fileImporterResponse(.failure(error)):
-            logService.error(.importingCustomMetricsSourceFailed(error))
+            customMetricsSourceEditor = .init(
+                appDependencies,
+                id: uuidClient.create(),
+                action: { [weak self] in
+                    await self?.send(.customMetricsSourceEditor($0))
+                }
+            )
 
         case .removingCustomMetricsSourceConfirmed:
             guard let sourceID = pendingRemovalSourceID else { return }
             customMetricsService.removeSource(of: sourceID)
-            customMetricsSources = userDefaultsRepository.customMetricsConfiguration.sources
-            customMetricsService.emitConfigurationChange()
+            refreshCustomMetricsSources()
             pendingRemovalSourceID = nil
 
         case .removingCustomMetricsSourceCancelled:
@@ -137,10 +141,24 @@ public final class CustomMetricsSettings: Composable {
         case .guidanceButtonTapped:
             showingGuidancePopover = true
 
+        case .customMetricsSourceEditor(.cancelButtonTapped):
+            customMetricsSourceEditor = nil
+
+        case .customMetricsSourceEditor(.customMetricsSourceSaved):
+            refreshCustomMetricsSources()
+            customMetricsSourceEditor = nil
+
+        case .customMetricsSourceEditor:
+            return
+
         case let .errorOccurred(error):
             self.error = error
             showingAlert = true
         }
+    }
+
+    private func refreshCustomMetricsSources() {
+        customMetricsSources = appStateClient.withLock(\.customMetricsSources.latestValue) ?? []
     }
 
     private func refreshFailedCustomMetricsSourceIDs() {
@@ -158,13 +176,14 @@ public final class CustomMetricsSettings: Composable {
         case viewAppeared
         case viewDisappeared
         case removeCustomMetricsSourceButtonTapped(UUID)
+        case editCustomMetricsSourceButtonTapped(CustomMetricsSource)
         case customMetricsSourceLinkTapped(CustomMetricsSource)
         case customMetricsSourceRowMoved(IndexSet, Int)
         case addCustomMetricsSourceButtonTapped
-        case fileImporterResponse(Result<[URL], any Error>)
         case removingCustomMetricsSourceConfirmed
         case removingCustomMetricsSourceCancelled
         case guidanceButtonTapped
+        case customMetricsSourceEditor(CustomMetricsSourceEditor.Action)
         case errorOccurred(RCNError)
     }
 }

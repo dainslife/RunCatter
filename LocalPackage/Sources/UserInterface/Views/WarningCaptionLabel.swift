@@ -1,8 +1,8 @@
 /*
- MaterialCellStyle.swift
+ WarningCaptionLabel.swift
  UserInterface
 
- Created by Takuto Nakamura on 2026/05/09.
+ Created by Takuto Nakamura on 2026/11/29.
  Copyright 2026 Kyome22 (Takuto Nakamura)
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,21 +20,22 @@
 
 import SwiftUI
 
-private struct MaterialCellViewModifier: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .background(.ultraThinMaterial, in: .rect(cornerRadius: 12))
-            .overlay {
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color(.separatorColor), lineWidth: 1)
-            }
-            .compositingGroup()
-            .shadow(radius: 2, y: 2)
-    }
-}
+struct WarningCaptionLabel<Title>: View where Title : View {
+    var title: Title
 
-extension View {
-    func materialCellStyle() -> some View {
-        modifier(MaterialCellViewModifier())
+    init(@ContentBuilder title: () -> Title) {
+        self.title = title()
+    }
+
+    var body: some View {
+        Label {
+            title
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(Color.black, Color.yellow)
+        }
+        .labelIconToTitleSpacing(2)
+        .font(.caption)
     }
 }

@@ -23,7 +23,7 @@ import Foundation
 extension ProcessInfo {
     static var needsResetUserDefaults: Bool {
 #if DEBUG
-        Self.processInfo.arguments.contains("ResetUserDefaults")
+        Self.processInfo.environment["RESET_USER_DEFAULTS"] == "YES"
 #else
         false
 #endif
@@ -31,7 +31,15 @@ extension ProcessInfo {
 
     static var needsShowAllData: Bool {
 #if DEBUG
-        Self.processInfo.arguments.contains("ShowAllData")
+        Self.processInfo.environment["SHOW_ALL_DATA"] == "YES"
+#else
+        false
+#endif
+    }
+
+    public static var treatsAllRunnersAsNew: Bool {
+#if DEBUG
+        Self.processInfo.environment["TREAT_ALL_RUNNERS_AS_NEW"] == "YES"
 #else
         false
 #endif
@@ -39,7 +47,15 @@ extension ProcessInfo {
 
     public static var isPreview: Bool {
 #if DEBUG
-        Self.processInfo.arguments.contains("IsPreview")
+        Self.processInfo.environment["IS_PREVIEW"] == "YES"
+#else
+        false
+#endif
+    }
+
+    public static var alwaysShowsOnboarding: Bool {
+#if DEBUG
+        Self.processInfo.environment["ALWAYS_SHOW_ONBOARDING"] == "YES"
 #else
         false
 #endif

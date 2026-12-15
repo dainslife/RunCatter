@@ -19,7 +19,6 @@
  */
 
 import DataSource
-import Foundation
 import Observation
 import SystemInfoKit
 
@@ -64,6 +63,7 @@ public final class MetricsSettings: Composable {
         switch action {
         case let .viewAppeared(screenName):
             logService.notice(.screenView(name: screenName))
+            refreshSystemMetricsConfiguration()
             task?.cancel()
             task = Task.immediate { [weak self, appStateClient] in
                 let stream = appStateClient.withLock(\.systemMetricsConfigurationChanges.stream)

@@ -25,6 +25,7 @@ public struct AppDependencies: Sendable {
     public var appStateClient = AppStateClient.liveValue
     public var dataClient = DataClient.liveValue
     public var dateClient = DateClient.liveValue
+    public var deviceModelClient = DeviceModelClient.liveValue
     public var fileManagerClient = FileManagerClient.liveValue
     public var fileWatcherClient = FileWatcherClient.liveValue
     public var loggingSystemClient = LoggingSystemClient.liveValue
@@ -34,6 +35,7 @@ public struct AppDependencies: Sendable {
     public var smAppServiceClient = SMAppServiceClient.liveValue
     public var systemInfoObserverClient = SystemInfoObserverClient.liveValue
     public var urlClient = URLClient.liveValue
+    public var urlSessionClient = URLSessionClient.liveValue
     public var userDefaultsClient = UserDefaultsClient.liveValue
     public var uuidClient = UUIDClient.liveValue
 
@@ -49,6 +51,7 @@ extension AppDependencies {
         appStateClient: AppStateClient = .testValue,
         dataClient: DataClient = .testValue,
         dateClient: DateClient = .testValue,
+        deviceModelClient: DeviceModelClient = .testValue,
         fileManagerClient: FileManagerClient = .testValue,
         fileWatcherClient: FileWatcherClient = .testValue,
         loggingSystemClient: LoggingSystemClient = .testValue,
@@ -58,6 +61,7 @@ extension AppDependencies {
         smAppServiceClient: SMAppServiceClient = .testValue,
         systemInfoObserverClient: SystemInfoObserverClient = .testValue,
         urlClient: URLClient = .testValue,
+        urlSessionClient: URLSessionClient = .testValue,
         userDefaultsClient: UserDefaultsClient = .testValue,
         uuidClient: UUIDClient = .testValue
     ) -> AppDependencies {
@@ -65,6 +69,7 @@ extension AppDependencies {
             appStateClient: appStateClient,
             dataClient: dataClient,
             dateClient: dateClient,
+            deviceModelClient: deviceModelClient,
             fileManagerClient: fileManagerClient,
             fileWatcherClient: fileWatcherClient,
             loggingSystemClient: loggingSystemClient,
@@ -74,6 +79,7 @@ extension AppDependencies {
             smAppServiceClient: smAppServiceClient,
             systemInfoObserverClient: systemInfoObserverClient,
             urlClient: urlClient,
+            urlSessionClient: urlSessionClient,
             userDefaultsClient: userDefaultsClient,
             uuidClient: uuidClient
         )

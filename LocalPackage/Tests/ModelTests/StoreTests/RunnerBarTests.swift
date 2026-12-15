@@ -1,6 +1,6 @@
 import AllocatedUnfairLock
 import AppKit
-import Foundation
+import DeviceModel
 import Testing
 
 @testable import DataSource
@@ -29,8 +29,60 @@ struct RunnerBarTests {
             setRamFillState: { level, color in
                 callStack.withLock { $0.append("setRamFillState: \(level)") }
                 colors?.withLock { $0.append(color) }
+            },
+            openWindow: .init { id in
+                callStack.withLock { $0.append("openWindow: \(id)") }
             }
         )
+    }
+
+    @MainActor @Test
+    func appName_returns_name_set_after_init() {
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let sut = RunnerBar(.testDependencies(appStateClient: .testDependency(appState)))
+        appState.withLock { $0.name = "RunCat Neo" }
+        #expect(sut.appName == "RunCat Neo")
+    }
+
+    @MainActor @Test
+    func send_viewAppeared_opens_onboarding_when_needed() async {
+        let callStack = AllocatedUnfairLock<[String]>(initialState: [])
+        let sut = RunnerBar(.testDependencies(
+            deviceModelClient: testDependency(of: DeviceModelClient.self) {
+                $0.current = { .Macintosh(.Mac15_6) }
+            }
+        ))
+        await sut.send(.viewAppeared("RunnerBarTests", makeEventBridge(recording: callStack)))
+        #expect(callStack.withLock(\.self) == ["openWindow: ONBOARDING"])
+        await sut.send(.viewDisappeared)
+    }
+
+    @MainActor @Test
+    func send_viewAppeared_does_not_open_onboarding_when_already_shown() async {
+        let callStack = AllocatedUnfairLock<[String]>(initialState: [])
+        let sut = RunnerBar(.testDependencies(
+            deviceModelClient: testDependency(of: DeviceModelClient.self) {
+                $0.current = { .Macintosh(.Mac15_6) }
+            },
+            userDefaultsClient: testDependency(of: UserDefaultsClient.self) {
+                $0.bool = { $0 == "HAS_SHOWN_ONBOARDING" }
+            }
+        ))
+        await sut.send(.viewAppeared("RunnerBarTests", makeEventBridge(recording: callStack)))
+        #expect(callStack.withLock(\.self).isEmpty)
+        await sut.send(.viewDisappeared)
+    }
+
+    @MainActor @Test
+    func send_viewAppeared_opens_window_when_runners_are_announced() async {
+        let appState = AllocatedUnfairLock<AppState>(initialState: .init())
+        let callStack = AllocatedUnfairLock<[String]>(initialState: [])
+        let sut = RunnerBar(.testDependencies(appStateClient: .testDependency(appState)))
+        await sut.send(.viewAppeared("RunnerBarTests", makeEventBridge(recording: callStack)))
+        appState.withLock { $0.runnerAnnouncements.send([.dummy()]) }
+        await waitUntil { !callStack.withLock(\.self).isEmpty }
+        #expect(callStack.withLock(\.self) == ["openWindow: RUNNER_ANNOUNCEMENT"])
+        await sut.send(.viewDisappeared)
     }
 
     @MainActor @Test
@@ -206,7 +258,8 @@ struct RunnerBarTests {
             },
             setColor: { _, _ in },
             setSpeed: { _ in },
-            setRamFillState: { _, _ in }
+            setRamFillState: { _, _ in },
+            openWindow: .init { _ in }
         )
         let sut = RunnerBar(.testDependencies(
             appStateClient: .testDependency(appState),

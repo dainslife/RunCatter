@@ -1,8 +1,8 @@
 /*
- PreActionButtonStyle.swift
+ TitleVisibilityLabelStyle.swift
  UserInterface
 
- Created by Takuto Nakamura on 2026/05/22.
+ Created by Takuto Nakamura on 2026/11/29.
  Copyright 2026 Kyome22 (Takuto Nakamura)
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,27 +20,20 @@
 
 import SwiftUI
 
-struct PreActionButtonStyle: PrimitiveButtonStyle {
-    var preAction: () async -> Void
-
-    init(preAction: @escaping () async -> Void) {
-        self.preAction = preAction
-    }
+struct TitleVisibilityLabelStyle: LabelStyle {
+    var showsTitle: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        Button(role: configuration.role) {
-            Task {
-                await preAction()
-                configuration.trigger()
-            }
-        } label: {
-            configuration.label
+        if showsTitle {
+            Label(configuration).labelStyle(.titleAndIcon)
+        } else {
+            Label(configuration).labelStyle(.iconOnly)
         }
     }
 }
 
-extension PrimitiveButtonStyle where Self == PreActionButtonStyle {
-    static func preAction(perform action: @escaping () async -> Void) -> PreActionButtonStyle {
-        PreActionButtonStyle(preAction: action)
+extension LabelStyle where Self == TitleVisibilityLabelStyle {
+    static func titleVisibility(showsTitle: Bool) -> Self {
+        .init(showsTitle: showsTitle)
     }
 }

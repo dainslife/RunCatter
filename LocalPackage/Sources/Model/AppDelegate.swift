@@ -29,6 +29,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         appStateClient.withLock {
             $0.name = Bundle.main.bundleDisplayName
             $0.version = Bundle.main.bundleVersion
+            $0.languageCode = Bundle.main.preferredLocalizations.first
         }
         let logService = LogService(appDependencies)
         logService.bootstrap()
@@ -36,6 +37,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         let systemInfoObserverClient = appDependencies.systemInfoObserverClient
         let customMetricsService = CustomMetricsService(appDependencies)
         let systemMetricsService = SystemMetricsService(appDependencies)
+        let runnerAnnouncementService = RunnerAnnouncementService(appDependencies)
         let runnerService = RunnerService(appDependencies)
         Task {
             await withTaskGroup { group in
@@ -51,6 +53,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                     for await _ in publisher.values {
                         customMetricsService.startMonitoring()
                         systemMetricsService.startMonitoring()
+                    }
+                }
+                group.addTask {
+                    let publisher = nsWorkspaceClient.publisher(NSWorkspace.didWakeNotification)
+                        .map { _ in () }
+                        .prepend(())
+                    for await _ in publisher.bufferedValues() {
+                        await runnerAnnouncementService.checkForAnnouncement()
                     }
                 }
                 group.addTask {
