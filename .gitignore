@@ -5,6 +5,7 @@
 xcuserdata/
 *.xcuserstate
 *.xccheckout
+build/
 
 # Swift Package Manager
 .swiftpm/
