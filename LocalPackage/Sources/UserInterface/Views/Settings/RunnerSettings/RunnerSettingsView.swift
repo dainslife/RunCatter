@@ -116,7 +116,7 @@ struct RunnerSettingsView: View {
 
     @ViewBuilder
     private func thresholdSlider(
-        _ keyPath: WritableKeyPath<RamFillConfiguration, Int> & Sendable
+        _ keyPath: any WritableKeyPath<RamFillConfiguration, Int> & Sendable
     ) -> some View {
         Slider(
             value: Binding<Double>(
@@ -134,7 +134,7 @@ struct RunnerSettingsView: View {
     }
 
     private func colorPicker(
-        _ keyPath: WritableKeyPath<RamFillConfiguration, String?> & Sendable
+        _ keyPath: any WritableKeyPath<RamFillConfiguration, String?> & Sendable
     ) -> some View {
         ColorPicker(
             selection: Binding<Color>(
