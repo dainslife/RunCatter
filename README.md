@@ -13,7 +13,7 @@
 
 ## Download
 
-Latest release: **v0.2.0** — [RunCatter-apple-silicon-v0.2.0.zip](https://github.com/dainslife/RunCatter/releases/download/v0.2.0/RunCatter-apple-silicon-v0.2.0.zip)
+Latest release: **v0.3.0** — [RunCatter-apple-silicon-v0.3.0.zip](https://github.com/dainslife/RunCatter/releases/download/v0.3.0/RunCatter-apple-silicon-v0.3.0.zip)
 
 Unzip, drag **RunCatter.app** to /Applications and launch — it lives in the menubar. The .app is not notarized; on other Macs, allow it in System Settings > Privacy & Security on first launch. See all [releases](https://github.com/dainslife/RunCatter/releases).
 
